@@ -1,0 +1,62 @@
+{
+  "audit_id": "iht-redsystem-20260807",
+  "target": "https://iht.redsystem.net",
+  "started_utc": "2026-08-07T10:32:07Z",
+  "finished_utc": "2026-08-07T10:40:30Z",
+  "method": "passive-light-active",
+  "host": {
+    "fqdn": "iht.redsystem.net",
+    "ipv4": "82.165.118.222",
+    "asn": "AS8560 IONOS SE",
+    "geo": "Berlin, DE",
+    "dns_ns": ["pdns01.domaincontrol.com", "pdns02.domaincontrol.com"],
+    "soa_serial": "2026080600"
+  },
+  "tls": {
+    "issuer": "Let's Encrypt YR1",
+    "not_before": "2026-08-06T17:53:41Z",
+    "not_after": "2026-11-04T17:53:40Z",
+    "san": ["iht.redsystem.net"],
+    "sha256": "0F:16:47:6F:23:E7:FF:32:0B:09:A2:F4:65:B7:BD:7D:E9:5B:C1:CD:C0:B2:4C:5E:5D:8C:15:2D:E6:8B:A2:0E",
+    "tls13": true,
+    "tls12": true,
+    "hsts": false
+  },
+  "stack": {
+    "server": "Microsoft-IIS/10.0",
+    "powered_by": "ASP.NET",
+    "frontend": "Angular SPA (redSystem)",
+    "product": "Bestellweiterleitung & Verkaufsabwicklung"
+  },
+  "confirmed_open_services": [
+    {"port": 80, "service": "HTTP", "note": "307 redirect to HTTPS"},
+    {"port": 443, "service": "HTTPS", "note": "public web app"},
+    {"port": 3389, "service": "RDP", "note": "X.224 confirm; HYBRID_REQUIRED_BY_SERVER (NLA)", "severity": "critical"}
+  ],
+  "findings": [
+    {"id": "F001", "severity": "critical", "title": "RDP publicly reachable on TCP/3389", "detail": "Valid RDP handshake; NLA/Hybrid required but port exposed to Internet"},
+    {"id": "F002", "severity": "high", "title": "No visible login rate limiting", "detail": "5 rapid failed POSTs to /api/account/login with no Retry-After or backoff"},
+    {"id": "F003", "severity": "medium", "title": "Password-reset email enumeration", "detail": "GET /api/account/resetPassword reveals non-existing accounts"},
+    {"id": "F004", "severity": "medium", "title": "Missing security headers", "detail": "No HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy"},
+    {"id": "F005", "severity": "medium", "title": "Server fingerprinting", "detail": "Server: Microsoft-IIS/10.0; X-Powered-By: ASP.NET; ASP.NET problem+json traceId"},
+    {"id": "F006", "severity": "medium", "title": "No SPF/DMARC/CAA on apex", "detail": "redsystem.net has no TXT/MX/CAA records"},
+    {"id": "F007", "severity": "info", "title": "Related host hiw has SSH+RDP public", "detail": "hiw.redsystem.net 217.154.249.151 OpenSSH_for_Windows_9.5 and RDP"},
+    {"id": "F008", "severity": "info", "title": "Protected business APIs require auth", "detail": "users, shoporders, redpim, dateiserver etc. return 401 unauthenticated"}
+  ],
+  "related_hosts": [
+    {"host": "hiw.redsystem.net", "ip": "217.154.249.151", "notes": "IIS live; RDP+SSH public"},
+    {"host": "shop.redsystem.net", "ip": "217.92.193.85", "notes": "IIS live"},
+    {"host": "vpn/sslvpn/connectvpn/gateway/secureaccess/www.redsystem.net", "ip": null, "notes": "CT history only, no current A"}
+  ],
+  "events": [
+    {"ts": "2026-08-07T10:32:07Z", "action": "dns_lookup", "result": "A 82.165.118.222"},
+    {"ts": "2026-08-07T10:32:10Z", "action": "tls_and_http_headers", "result": "IIS/ASP.NET, LE cert, missing security headers"},
+    {"ts": "2026-08-07T10:33:19Z", "action": "banner_grab", "result": "HTTP on 80/443"},
+    {"ts": "2026-08-07T10:34:00Z", "action": "path_enum", "result": "SPA fallback vs 401 for file-like paths"},
+    {"ts": "2026-08-07T10:35:05Z", "action": "js_api_extract", "result": "97 HTTP client calls; redPIM/DHL/UPS integrations"},
+    {"ts": "2026-08-07T10:37:30Z", "action": "rdp_confirm", "result": "3389 RDP NLA required"},
+    {"ts": "2026-08-07T10:38:00Z", "action": "api_auth_matrix", "result": "business APIs 401; login/reset public"},
+    {"ts": "2026-08-07T10:38:20Z", "action": "rate_limit_sample", "result": "no limiting observed"},
+    {"ts": "2026-08-07T10:40:30Z", "action": "report_written", "result": "AUDIT-REPORT-iht.redsystem.net.md"}
+  ]
+}
